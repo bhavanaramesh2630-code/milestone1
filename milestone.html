@@ -1,0 +1,355 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Expense Tracker</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2563eb;
+        }
+
+        .balance {
+            background: #2563eb;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 10px;
+        }
+
+        .summary {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .card {
+            flex: 1;
+            background: #e2e8f0;
+            padding: 15px;
+            text-align: center;
+            border-radius: 8px;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        li {
+            background: #f1f5f9;
+            padding: 12px;
+            margin: 8px 0;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .income {
+            color: green;
+        }
+
+        .expense {
+            color: red;
+        }
+
+        .delete {
+            width: auto;
+            background: red;
+            padding: 6px 10px;
+            margin: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Student Expense Tracker</h1>
+
+    <div class="balance">
+        <h3>Current Balance</h3>
+        <h2 id="balance">₹0</h2>
+    </div>
+
+    <div class="summary">
+        <div class="card">
+            <h3>Income</h3>
+            <p id="income">₹0</p>
+        </div>
+
+        <div class="card">
+            <h3>Expenses</h3>
+            <p id="expense">₹0</p>
+        </div>
+    </div>
+
+    <h2>Add Transaction</h2>
+
+    <input type="text" id="title"
+           placeholder="Enter transaction name">
+
+    <input type="number" id="amount"
+           placeholder="Enter amount">
+
+    <select id="type">
+        <option value="income">Income</option>
+        <option value="expense">Expense</option>
+    </select>
+
+    <select id="category">
+        <option>Food</option>
+        <option>Education</option>
+        <option>Travel</option>
+        <option>Shopping</option>
+        <option>Salary</option>
+        <option>Other</option>
+    </select>
+
+    <button onclick="addTransaction()">
+        Add Transaction
+    </button>
+
+    <h2>Transaction History</h2>
+
+    <ul id="list"></ul>
+
+</div>
+
+<script>
+
+    let transactions = JSON.parse(
+        localStorage.getItem("transactions")
+    ) || [];
+
+    function addTransaction() {
+
+        let title = document.getElementById("title").value;
+        let amount = Number(
+            document.getElementById("amount").value
+        );
+        let type = document.getElementById("type").value;
+        let category = document.getElementById("category").value;
+
+        if (title === "" || amount <= 0 || !Number.isFinite(amount)) {
+            alert("Please enter a valid name and amount!");
+            return;
+        }
+
+        let transaction = {
+            id: Date.now(),
+            title: title,
+            amount: amount,
+            type: type,
+            category: category
+        };
+
+        transactions.push(transaction);
+
+        saveData();
+        displayTransactions();
+
+        document.getElementById("title").value = "";
+        document.getElementById("amount").value = "";
+    }
+
+    function displayTransactions() {
+
+        let list = document.getElementById("list");
+
+        list.innerHTML = "";
+
+        let totalIncome = 0;
+        let totalExpense = 0;
+
+        transactions.forEach(function(item) {
+
+            if (item.type === "income") {
+                totalIncome += item.amount;
+            } else {
+                totalExpense += item.amount;
+            }
+
+            let li = document.createElement("li");
+
+            let details = document.createElement("span");
+            details.textContent =
+                item.title + " (" + item.category + ") - ₹" +
+                item.amount;
+
+            details.className = item.type;
+
+            let deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.className = "delete";
+            deleteButton.onclick = function() {
+                deleteTransaction(item.id);
+            };
+
+            li.appendChild(details);
+            li.appendChild(deleteButton);
+            list.appendChild(li);
+        });
+
+        document.getElementById("income").textContent =
+            "₹" + totalIncome;
+
+        document.getElementById("expense").textContent =
+            "₹" + totalExpense;
+
+        document.getElementById("balance").textContent =
+            "₹" + (totalIncome - totalExpense);
+    }
+
+    function deleteTransaction(id) {
+
+        transactions = transactions.filter(function(item) {
+            return item.id !== id;
+        });
+
+        saveData();
+        displayTransactions();
+    }
+
+    function saveData() {
+        localStorage.setItem(
+            "transactions",
+            JSON.stringify(transactions)
+        );
+    }
+
+    displayTransactions();
+
+</script>
+
+</body>
+</html>
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    max-width: 650px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px #ccc;
+}
+
+h1 {
+    text-align: center;
+    color: #2563eb;
+}
+
+.balance {
+    background: #2563eb;
+    color: white;
+    padding: 20px;
+    text-align: center;
+    border-radius: 10px;
+}
+
+.summary {
+    display: flex;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.card {
+    flex: 1;
+    background: #e2e8f0;
+    padding: 15px;
+    text-align: center;
+    border-radius: 8px;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    box-sizing: border-box;
+}
+
+input, select {
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+li {
+    background: #f1f5f9;
+    padding: 12px;
+    margin: 8px 0;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.income {
+    color: green;
+}
+
+.expense {
+    color: red;
+}
+
+.delete {
+    width: auto;
+    background: red;
+    padding: 8px 12px;
+    margin: 0;
+}
+
+.delete:hover {
+    background: darkred;
+}
